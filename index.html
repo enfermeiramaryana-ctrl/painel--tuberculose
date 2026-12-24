@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel de monitoramento de Tuberculose</title>
+<meta name="claude:search" content="Painel epidemiológico de tuberculose no Brasil, de 2024 a 2026, com filtros em cadeia por região, estado e município e atalho para a RIDE DF, perfil demográfico, populações vulneráveis, semana epidemiológica, mapa de incidência por município, exames e encerramento. Visual escuro e sóbrio em azul-marinho e dourado, com cantos arredondados. Dashboard de vigilância em saúde.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--navy:#0d1a7b;--gold:#e0c231;--ink:#eceefa;--mut:#aab0d0;--tit:#d5dbf8;--fundo:#090d26;--cartao:#131939;--campo:#212955}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-weight:500;background:var(--fundo);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.top{background:var(--navy);color:#fff}.w{max-width:1280px;margin:auto;padding:0 20px}
+.top .w{display:flex;flex-wrap:wrap;gap:2px 24px;justify-content:space-between;align-items:baseline;padding-top:14px;padding-bottom:14px}
+h1{font-size:28px;line-height:1.15;margin:0;font-weight:700}.top small{font-size:14px;color:#d9dcef}
+#aviso{background:#3a3414;color:#f6ecba;padding:8px 0;font-size:15px}
+.onde p{flex:1}.onde{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:18px 0 6px}
+#local{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:700;color:var(--tit);margin:0}
+#trilha{display:flex;flex-wrap:wrap;gap:0 4px;align-items:center;color:var(--mut);font-size:15px;min-height:44px}
+#trilha button{border:0;background:none;padding:0 6px;font-weight:700}#trilha button:hover{background:var(--campo)}
+#filtros{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 16px;padding:4px 0 14px}
+h2{color:var(--tit);font-size:25px;font-weight:700;margin:46px 0 18px;text-align:center}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.c{grid-column:span 6;border-radius:24px;background:var(--cartao);padding:18px 20px 16px;display:flex;flex-direction:column}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s12{grid-column:span 12}
+h3{margin:0 0 10px;font-size:17px;line-height:1.25;font-weight:700;color:var(--tit)}
+.n{font-size:13.5px;color:var(--mut);margin:auto 0 0;padding-top:8px}
+.big{font-size:44px;line-height:1.05;font-weight:700;color:var(--tit);font-variant-numeric:tabular-nums}
+label{font-size:14px;font-weight:700;color:var(--tit);padding-left:2px}select{display:block;width:100%;height:44px;margin-top:3px;border:0;border-radius:16px;background:var(--campo);color:var(--ink);font:600 16px Barlow,"Segoe UI",sans-serif;padding:0 12px}
+select:disabled{background:#161c3d;color:#8f95b8}select.on{background:var(--gold);color:#14172b}select option,select optgroup{background:#1a2148;color:var(--ink)}
+button{font:700 15px Barlow,"Segoe UI",sans-serif;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--campo);color:var(--tit);cursor:pointer}
+button[aria-pressed=true],#limpa:hover{background:var(--gold);color:#14172b}#limpa{margin-left:auto}
+svg [data-t]:hover,td[data-t]:hover{opacity:.82}.ajuda{cursor:help;position:relative}.ajuda h3{padding-right:30px}.c{position:relative}.q~h3{padding-right:30px}.q{padding:0;cursor:help}.ajuda:after,.q{content:"?";position:absolute;top:15px;right:16px;width:24px;height:24px;border-radius:50%;background:var(--campo);color:var(--gold);font-weight:700;font-size:15px;line-height:24px;text-align:center}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{display:flex;gap:6px;margin:0 0 10px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--mut);margin-bottom:6px}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+svg{display:block;width:100%;overflow:visible}svg text{font:600 13.5px Barlow,"Segoe UI",sans-serif;fill:#c9cee8}
+#mapa svg{overflow:hidden}#mapa path{cursor:pointer;stroke:var(--cartao);stroke-width:.8;stroke-linejoin:round;fill-rule:evenodd}#mapa path:hover{stroke:var(--ink);stroke-width:1.5}#mapa path.on{stroke:#fff;stroke-width:3.5}
+#nota{margin:14px 0 0;color:var(--mut)}
+.tab{overflow:auto;max-height:590px}table{border-collapse:separate;border-spacing:4px 3px;width:100%;font-size:14.5px}
+th{position:sticky;top:0;background:var(--cartao);text-align:right;padding:0}th:first-child,td:first-child{text-align:left}
+th button{border:0;background:none;width:100%;text-align:inherit;padding:0 8px;font-size:14px;font-weight:700}
+td{padding:4px 8px;text-align:right;font-variant-numeric:tabular-nums;border-radius:10px}tbody tr{cursor:pointer}tbody tr:hover td:first-child{background:var(--campo)}tr.on td:first-child{font-weight:700;background:var(--gold)!important;color:#14172b}
+tfoot td{position:sticky;bottom:0;background:var(--cartao);border-radius:0;font-weight:700;color:var(--tit)}
+#tip{position:fixed;pointer-events:none;background:#eceefa;color:#14172b;font-size:14px;padding:8px 14px;border-radius:14px;white-space:pre-line;opacity:0;z-index:9;max-width:min(340px,92vw)}
+.esc{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:var(--mut);margin-top:8px}.esc i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+footer{margin-top:40px;padding:14px 0 36px;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.c,.s3,.s4,.s5,.s7{grid-column:span 12}.k{grid-column:span 6}#filtros{grid-template-columns:repeat(2,minmax(0,1fr))}.w{padding-inline:14px}.big{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="w"><h1>Painel de monitoramento de Tuberculose</h1><small id="quando"></small></div></div>
+<div id="aviso" hidden><div class="w">Dados fictícios, só para demonstrar o painel. Mapa e população são reais. Rode o atualiza.R para carregar os casos do SINAN.</div></div>
+<main class="w">
+<div class="onde"><p id="local">Carregando os dados...</p><button id="limpa">Limpar filtros</button></div>
+<nav id="trilha" aria-label="Lugar selecionado"></nav>
+<div id="filtros"></div>
+<p id="nota" hidden></p>
+<div class="g" id="g0" style="margin-top:18px"></div>
+<h2>Casos e incidência</h2>
+<div class="g" id="g4"></div>
+<h2>Semana epidemiológica</h2>
+<div class="g" id="g3"></div>
+<h2 data-p="Perfil demográfico">Perfil demográfico</h2>
+<div class="g" id="g1"></div>
+<h2 data-p="População vulnerável">População vulnerável</h2>
+<div class="g" id="g2"></div>
+<h2 data-p="Diagnóstico e acompanhamento">Diagnóstico e acompanhamento</h2>
+<div class="g" id="g5"></div>
+<footer>Fonte dos casos: SINAN/DATASUS (tuberculose), por município de residência e data de diagnóstico. <span id="prelim"></span> População: estimativas do IBGE de 2024 e 2025; 2026 usa a de 2025. Malha municipal: IBGE, a partir do repositório de Luiz Pedone (licença MIT), simplificada; Boa Esperança do Norte (MT), instalado em 2025, ainda não aparece no mapa. Semana epidemiológica: de domingo a sábado.</footer>
+</main>
+<div id="tip" role="status"></div>
+<script src="territorio.js"></script>
+<script src="malha/BR.js"></script>
+<script src="dados.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), N='#8393e0',G='#e0c231',A1='#5565b8',A2='#c3caee',C='#747a99',L='#3a4168',G2='#f1e4a6';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(x,d=0)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}), pc=(a,b,d=1)=>nf(b?100*a/b:0,d)+'%';
+// ---- Dados: uma linha por notificação, com os códigos do SINAN
+const EST={11:['RO','Rondônia','Norte'],12:['AC','Acre','Norte'],13:['AM','Amazonas','Norte'],14:['RR','Roraima','Norte'],15:['PA','Pará','Norte'],16:['AP','Amapá','Norte'],17:['TO','Tocantins','Norte'],21:['MA','Maranhão','Nordeste'],22:['PI','Piauí','Nordeste'],23:['CE','Ceará','Nordeste'],24:['RN','Rio Grande do Norte','Nordeste'],25:['PB','Paraíba','Nordeste'],26:['PE','Pernambuco','Nordeste'],27:['AL','Alagoas','Nordeste'],28:['SE','Sergipe','Nordeste'],29:['BA','Bahia','Nordeste'],31:['MG','Minas Gerais','Sudeste'],32:['ES','Espírito Santo','Sudeste'],33:['RJ','Rio de Janeiro','Sudeste'],35:['SP','São Paulo','Sudeste'],41:['PR','Paraná','Sul'],42:['SC','Santa Catarina','Sul'],43:['RS','Rio Grande do Sul','Sul'],50:['MS','Mato Grosso do Sul','Centro-Oeste'],51:['MT','Mato Grosso','Centro-Oeste'],52:['GO','Goiás','Centro-Oeste'],53:['DF','Distrito Federal','Centro-Oeste']};
+const UF={};Object.values(EST).forEach(([s,n,r])=>UF[s]={nome:n,reg:r,muns:[]});
+const MUN={};window.MUN.forEach(([c,nome,uf,a,b])=>{MUN[c]={nome,uf,pop:{2024:a||b,2025:b,2026:b}};UF[uf].muns.push(c)});
+const RIDE=new Set(window.RIDE),REG=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
+// Textos repetidos são guardados uma vez só, para caber a base nacional na memória
+const PUB=!!window.META.publica,txt=window.CASOS;window.CASOS='';const linhas=txt.trim().split(/\r?\n/),cab=linhas[0].split(','),D=[],cofre=new Map;
+const guarda=s=>{let x=cofre.get(s);if(x===undefined)cofre.set(s,x=s);return x};
+for(let i=1;i<linhas.length;i++){const v=linhas[i].split(','),o={};for(let j=0;j<cab.length;j++)o[cab[j]]=guarda(v[j]||'');o.SE=+o.SE;o.u=PUB?o.LUGAR:EST[o.ID_MN_RESI.slice(0,2)]?.[0];if(o.u)D.push(o);linhas[i]=0}
+// Versão pública: D tem o perfil por estado, e E tem só a contagem por município
+const E=PUB?[]:D;if(PUB){const le=t=>t.trim().split(/\r?\n/).slice(1).map(l=>l.split(',')),nov={};
+ const poe=(ANO,SE,c,n,TRATAMENTO)=>{if(!EST[c.slice(0,2)])return;const o={ANO,SE,ID_MN_RESI:c,u:EST[c.slice(0,2)][0],TRATAMENTO};for(let i=0;i<n;i++)E.push(o)};
+ le(window.SEMANAS).forEach(([a,s,c,n])=>{poe(a,+s,c,+n,'1');nov[a+c]=(nov[a+c]||0)+ +n});le(window.NOTIFICACOES).forEach(([a,c,n])=>poe(a,0,c,n-(nov[a+c]||0),'0'))}
+const vistos=new Set(D.map(d=>d.ANO)),ANOS=['2024','2025','2026'].filter(a=>vistos.has(a)),COR={2024:A2,2025:G,2026:N};
+// ---- Dicionário de códigos (ficha de tuberculose do SINAN)
+const FX=['< 1 ano','1 a 9 anos','10 a 19 anos','20 a 29 anos','30 a 39 anos','40 a 49 anos','50 a 59 anos','60 a 69 anos','70 a 79 anos','80+'];
+const faixa=i=>i===''?'Ignorado':+i<1?FX[0]:+i<10?FX[1]:FX[Math.min(9,Math.floor(i/10)+1)];
+const K={
+ SEXO:{M:'Masculino',F:'Feminino',I:'Ignorado'},
+ RACA:{1:'Branca',2:'Preta',3:'Amarela',4:'Parda',5:'Indígena',9:'Ignorado'},
+ ESC:{0:'Analfabeto',1:'1ª a 4ª série incompleta',2:'4ª série completa',3:'5ª a 8ª série incompleta',4:'Fundamental completo',5:'Médio incompleto',6:'Médio completo',7:'Superior incompleto',8:'Superior completo',9:'Ignorado',10:'Não se aplica'},
+ ENT:{1:'Caso novo',2:'Recidiva',3:'Reingresso após abandono',4:'Não sabe',5:'Transferência',6:'Após óbito'},
+ FORMA:{1:'Pulmonar',2:'Extrapulmonar',3:'Pulmonar + extrapulmonar'},
+ SN:{1:'Sim',2:'Não',9:'Ignorado'},
+ HIV:{1:'Positivo',2:'Negativo',3:'Em andamento',4:'Não realizado'},
+ BAC:{1:'Positiva',2:'Negativa',3:'Não realizada',4:'Não se aplica'},
+ TRM:{1:'Detectável, sensível à rifampicina',2:'Detectável, resistente à rifampicina',3:'Não detectável',4:'Inconclusivo',5:'Não realizado'},
+ TS:{1:'Resistente só à isoniazida',2:'Resistente só à rifampicina',3:'Resistente a isoniazida e rifampicina',4:'Resistente a outras drogas',5:'Sensível',6:'Em andamento',7:'Não realizado'},
+ FIM:{1:'Cura',2:'Abandono',10:'Abandono primário',3:'Óbito por TB',4:'Óbito por outras causas',5:'Transferência',6:'Mudança de diagnóstico',7:'TB resistente a drogas',8:'Mudança de esquema',9:'Falência'}};
+const cod=(d,x,vz='Em branco')=>d[x]||vz;
+const F={ano:['Ano',d=>d.ANO],sexo:['Sexo',d=>cod(K.SEXO,d.CS_SEXO)],raca:['Raça/cor',d=>cod(K.RACA,d.CS_RACA)],faixa:['Faixa etária',d=>faixa(d.IDADE)],ent:['Tipo de entrada',d=>cod(K.ENT,d.TRATAMENTO)],trm:['Teste molecular',d=>cod(K.TRM,d.TEST_MOLEC)],fim:['Encerramento',d=>cod(K.FIM,d.SITUA_ENCE,'Sem encerramento')]};
+const pt=(a,b)=>a.localeCompare(b,'pt'),op=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+$('filtros').innerHTML=`<label>Região<select id="f-reg">${op('','Brasil')}${REG.map(r=>op(r,r)).join('')}<optgroup label="Atalho">${op('RIDE','RIDE DF')}</optgroup></select></label><label>Estado<select id="f-uf"></select></label><label>Município<select id="f-mun"></select></label>`+
+ Object.entries(F).map(([k,[r,f]])=>{const v=[...new Set(D.map(f))].sort(k=='faixa'?(a,b)=>FX.indexOf(a)-FX.indexOf(b):pt);return `<label>${r}<select id="f-${k}">${op('','Todos')}${v.map(x=>op(x,x)).join('')}</select></label>`}).join('');
+const val=k=>$('f-'+k).value;
+// ---- Filtros em cadeia: a região limita os estados, e o estado limita os municípios
+const ride=()=>val('reg')=='RIDE';
+const ufs=()=>Object.keys(UF).filter(u=>!val('reg')||(ride()?['DF','GO','MG'].includes(u):UF[u].reg==val('reg')));
+const munsDe=u=>UF[u].muns.filter(c=>!ride()||RIDE.has(c));
+function cadeia(uf=val('uf'),mun=val('mun')){
+ const us=ufs().sort((a,b)=>pt(UF[a].nome,UF[b].nome));$('f-uf').innerHTML=op('','Todos')+us.map(u=>op(u,UF[u].nome)).join('');$('f-uf').value=us.includes(uf)?uf:'';
+ const u=val('uf'),ms=(u?munsDe(u):ride()?[...RIDE]:[]).sort((a,b)=>pt(MUN[a].nome,MUN[b].nome));
+ $('f-mun').innerHTML=op('',ms.length?'Todos':'Escolha o estado')+ms.map(c=>op(c,MUN[c].nome)).join('');$('f-mun').disabled=!ms.length;$('f-mun').value=ms.includes(mun)?mun:''}
+function vai(reg,uf='',mun=''){$('f-reg').value=reg;cadeia(uf,mun);tudo()}
+// Lugares mostrados no mapa e na tabela: estados, ou municípios quando há estado ou RIDE
+const porMun=()=>!!val('uf')||ride(),lugares=()=>porMun()?(val('uf')?munsDe(val('uf')):[...RIDE]):ufs();
+const nomeL=l=>UF[l]?UF[l].nome:MUN[l].nome,popM=(cs,a)=>cs.reduce((s,c)=>s+MUN[c].pop[a],0),popL=(l,a)=>UF[l]?popM(UF[l].muns,a):MUN[l].pop[a];
+const POPT=a=>val('mun')?popL(val('mun'),a):lugares().reduce((s,l)=>s+popL(l,a),0);
+const noLugar=semMun=>{const m=semMun?'':val('mun'),u=val('uf'),r=val('reg');return d=>m?d.ID_MN_RESI==m:(!u||d.u==u)&&(!r||(r=='RIDE'?RIDE.has(d.ID_MN_RESI):UF[d.u].reg==r))};
+// Perfil da versão pública: o menor recorte é o estado, ou a RIDE DF inteira
+const noPerfil=()=>{const u=val('uf'),r=val('reg');return d=>r=='RIDE'?d.u=='RIDE':d.u!='RIDE'&&(!u||d.u==u)&&(!r||UF[d.u].reg==r)};
+const PESSOA=Object.keys(F).filter(k=>k!='ano'),maisFino=()=>PUB&&!!(val('mun')||ride()&&val('uf'));
+const perfil=()=>{const a=Object.keys(F).filter(val).map(k=>[F[k][1],val(k)]),l=noPerfil();return D.filter(d=>l(d)&&a.every(([f,v])=>f(d)==v))};
+const conta1=(semAno,semMun)=>{const l=noLugar(semMun),a=!semAno&&val('ano');return E.filter(d=>l(d)&&(!a||d.ANO==a))};
+const filtra=(fora=[],semMun)=>{const a=Object.keys(F).filter(k=>val(k)&&!fora.includes(k)).map(k=>[F[k][1],val(k)]),l=noLugar(semMun);return D.filter(d=>l(d)&&a.every(([f,v])=>f(d)==v))};
+// ---- Situação no calendário
+const iso=s=>{const[a,m,d]=s.split('-');return new Date(a,m-1,d)},br=d=>d.toLocaleDateString('pt-BR');
+const ate=iso(window.META.ate),ini=new Date(ate);ini.setDate(ate.getDate()-ate.getDay());
+const qua=new Date(ini);qua.setDate(ini.getDate()+3);const fimS=new Date(ini);fimS.setDate(ini.getDate()+6);
+const seA=qua.getFullYear(),seN=Math.floor(Math.round((qua-new Date(seA,0,1))/864e5)/7)+1;
+const nSE=a=>{const q=new Date(a,11,28);q.setDate(28-q.getDay()+3);return Math.floor(Math.round((q-new Date(a,0,1))/864e5)/7)+1};
+const lim=a=>+a<seA?nSE(+a):+a==seA?seN:0;
+$('quando').textContent=`Dados até ${br(ate)}. Atualizado em ${br(iso(window.META.atualizado))}`;
+const pr=window.META.preliminares||[];if(pr.length)$('prelim').textContent=`Dados preliminares, sujeitos a revisão: ${pr.join(', ')}.`;
+$('aviso').hidden=!window.META.ficticio;
+const rot=a=>+a==seA&&seN<52?a+' (parcial)':a;
+// ---- Peças de gráfico
+const leg=x=>`<div class="leg">${x.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</div>`;
+const t=s=>`data-t="${esc(s)}"`,tx=(x,y,s,a='middle',e='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${e}>${esc(s)}</text>`;
+const svg=(w,h,s,r)=>`<svg viewBox="0 0 ${w} ${h}" height="${h}" role="img" aria-label="${esc(r)}">${s}</svg>`;
+const conta=(d,f)=>{const m=new Map;d.forEach(x=>{const k=f(x);m.set(k,(m.get(k)||0)+1)});return m};
+const quebra=(s,n)=>{const r=[''];s.split(' ').forEach(p=>{if((r.at(-1)+' '+p).trim().length>n&&r.at(-1))r.push(p);else r[r.length-1]=(r.at(-1)+' '+p).trim()});return r};
+function rosca(el,itens,r){const w=el.clientWidth,h=210,tot=itens.reduce((s,i)=>s+i[1],0),R=78,x=w/2,y=h/2;let a=-Math.PI/2,s='';
+ itens.forEach(([n,v,c])=>{if(!v)return;const f=v/tot,b=a+f*2*Math.PI,p=(q,k)=>`${x+k*Math.cos(q)} ${y+k*Math.sin(q)}`,z=f>.9999?b-.001:b,g=f>.5?1:0;
+  s+=`<path d="M${p(a,R)}A${R} ${R} 0 ${g} 1 ${p(z,R)}L${p(z,47)}A47 47 0 ${g} 0 ${p(a,47)}Z" fill="${c}" stroke="#131939" stroke-width="2" ${t(`${n}: ${nf(v)} (${pc(v,tot)})`)}/>`;a=b});
+ s+=tx(x,y+7,nf(tot),'middle','style="font-size:20px;font-weight:700"');
+ el.innerHTML=svg(w,h,s,r)+`<div class="leg" style="display:grid">${itens.filter(i=>i[1]).map(([n,v,c])=>`<span><i style="background:${c}"></i>${esc(n)}: ${nf(v)} (${pc(v,tot)})</span>`).join('')}</div>`}
+function colunas(el,itens,fmt,r,h=230){const w=el.clientWidth,mx=Math.max(1e-9,...itens.map(i=>i[1])),b=w/itens.length,lin=Math.max(1,...itens.map(i=>quebra(i[0],Math.max(6,b/8.3)).length)),H=h-22-17*lin;
+ el.innerHTML=svg(w,h,itens.map(([n,v,c,e],i)=>{const a=v/mx*(H-22),x=b*i+b/2,q=quebra(n,Math.max(6,b/8.3)),l=Math.min(b*.76,170);
+ return `<rect x="${x-l/2}" y="${H-a}" width="${l}" height="${Math.max(a,3)}" rx="${Math.min(12,l/5,Math.max(a,3)/2)}" fill="${c}" ${t(e||n+': '+fmt(v))}/>`+tx(x,H-a-6,fmt(v))+q.map((s,j)=>tx(x,H+18+j*16,s)).join('')}).join(''),r)}
+function barras(el,itens,fmt,r,lb=170){const w=el.clientWidth;lb=Math.min(lb,w*.42);const mx=Math.max(1e-9,...itens.map(i=>i[1])),A=34;
+ el.innerHTML=svg(w,itens.length*A,itens.map(([n,v,c],i)=>{const q=quebra(n,lb/7.9),y=i*A;return q.map((s,j)=>tx(lb-8,y+17+(j-(q.length-1)/2)*14+4,s,'end')).join('')+`<rect x="${lb}" y="${y+5}" width="${Math.max(1.5,v/mx*(w-lb-60))}" height="${A-10}" rx="${Math.min((A-10)/2,Math.max(1.5,v/mx*(w-lb-60))/2)}" fill="${c}" ${t(n+': '+fmt(v))}/>`+tx(lb+v/mx*(w-lb-60)+6,y+21,fmt(v),'start')}).join(''),r)}
+// barras 100% deitadas, uma por ano. series=[nome,cor,corTexto]
+function pilha(el,anos,series,f,r){const w=el.clientWidth,A=48,e=58;el.innerHTML=leg(series)+svg(w,anos.length*A,anos.map((a,i)=>{const d=f(a),tot=d.length,m=d.c;let x=e,s=tx(0,i*A+27,a,'start');
+ if(!tot)return s+tx(e,i*A+27,'sem casos no filtro','start');
+ series.forEach(([n,c,ct],j)=>{const v=m[j],l=v/tot*(w-e);if(!v)return;s+=`<rect x="${x}" y="${i*A+4}" width="${Math.max(0,l-2)}" height="${A-10}" rx="${Math.min(10,Math.max(0,l-2)/2)}" fill="${c}" ${t(`${a}, ${n}: ${nf(v)} (${pc(v,tot)})`)}/>`;if(l>44)s+=tx(x+l/2,i*A+28,pc(v,tot),'middle',`style="fill:${ct||'#0c1030'};pointer-events:none"`);x+=l});return s}).join(''),r)}
+function linhasSE(el,ser,fmt,r,h=300){const w=el.clientWidth,e=44,H=h-42,m0=Math.max(1e-9,...ser.flatMap(s=>s[2]))/4,p10=10**Math.floor(Math.log10(m0)),mx=4*p10*[1,2,2.5,5,10].find(q=>q*p10>=m0),X=i=>e+(w-e-46)*i/52,Y=v=>H-v/mx*(H-14);let s='';
+ for(let i=0;i<=4;i++){const v=mx*i/4;s+=tx(e-8,Y(v)+4,fmt(v),'end')}
+ for(let i=1;i<=53;i+=w<560?8:4)s+=tx(X(i-1),H+20,i);s+=tx((w)/2,h-4,'Semana epidemiológica do diagnóstico');
+ const fins=[];ser.forEach(([n,c,v])=>{if(!v.length)return;s+=`<path d="M${v.map((y,i)=>`${X(i)} ${Y(y)}`).join('L')}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;fins.push([Y(v.at(-1)),X(v.length-1),n,c])});
+ fins.sort((a,b)=>a[0]-b[0]).forEach((f,i)=>{f[4]=Math.max(f[0],i?fins[i-1][4]+16:0);s+=`<circle cx="${f[1]}" cy="${f[0]}" r="4" fill="${f[3]}" stroke="#131939" stroke-width="2"/>`+tx(w-40,f[4]+4,f[2],'start','style="font-weight:600"')});
+ for(let i=0;i<53;i++){const q=ser.filter(z=>i<z[2].length);if(q.length)s+=`<rect x="${X(i)-(w-90)/104}" y="0" width="${(w-90)/52}" height="${H}" fill="#0d1a7b" fill-opacity="0" ${t(`SE ${i+1}\n`+q.map(z=>`${z[0]}: ${fmt(z[2][i],1)}`).join('\n'))}/>`}
+ el.innerHTML=leg(ser)+svg(w,h,s,r)}
+// ---- Cartões: [grade, classe, título, nota, função que desenha]
+let modo='casos',mapaAno=ANOS.includes('2025')?'2025':ANOS.at(-1);
+const anos=()=>val('ano')?[val('ano')]:ANOS;
+// Guarda cada recorte já feito, para não varrer a base a cada gráfico
+const memo=f=>{const m=new WeakMap;return(d,a='')=>{let q=m.get(d);if(!q)m.set(d,q={});return q[a]||(q[a]=f(d,a))}};
+const novos=memo(d=>d.filter(x=>x.TRATAMENTO=='1')),pulm=memo(d=>novos(d).filter(x=>x.FORMA=='1'||x.FORMA=='3')),por=memo((d,a)=>d.filter(x=>x.ANO==a));
+const rank=(d,f,c)=>[...conta(d,f)].sort((a,b)=>b[1]-a[1]).map(([n,v],i)=>[n,100*v/d.length,typeof c=='string'?c:c(n,i),`${n}: ${nf(v)} (${pc(v,d.length)})`]);
+const p1=v=>nf(v,1)+'%';
+const empil=(el,d,campo,dic,cods,r)=>pilha(el,anos(),cods.map(([k,c,ct])=>[dic[k],c,ct]),a=>{const q=por(d,a).filter(x=>cods.some(k=>k[0]==x[campo]));return{length:q.length,c:cods.map(k=>q.filter(x=>x[campo]==k[0]).length)}},r);
+const sn=campo=>(el,d)=>{const q=novos(d),m=conta(q,x=>cod(K.SN,x[campo]));rosca(el,[['Não',A1],['Sim',G],['Ignorado',L],['Em branco',C]].map(([n,c])=>[n,m.get(n)||0,c]),'Casos novos')};
+const inc=(cs,ps)=>1e5*cs/ps;
+const semanas=(d,a)=>{const v=Array(lim(a)).fill(0);por(d,a).forEach(x=>{if(x.SE<=v.length)v[x.SE-1]++});return v};
+const tend=k=>(el,d)=>colunas(el,anos().map(a=>{const q=por(d,a),n=q.filter(x=>x.TRATAMENTO==k).length;return[rot(a),q.length?100*n/q.length:0,N,`${a}: ${n} de ${q.length} notificações`]}),p1,'Proporção por ano',200);
+// Nuvem que explica a conta, com os números do filtro atual
+function conta100(el,nome,quais,q,extra){const n=q.filter(x=>quais.includes(x.SITUA_ENCE)).length,c=el.parentElement;
+ el.innerHTML=`<div class="big">${pc(n,q.length)}</div>`;c.classList.add('ajuda');c.tabIndex=0;
+ c.dataset.t=q.length?`Como foi calculado\n\n${nome} ÷ casos novos encerrados × 100\n${nf(n)} ÷ ${nf(q.length)} × 100 = ${pc(n,q.length)}\n\n${extra}\n\nEncerrados: todos os casos novos com alguma situação de encerramento, como cura, abandono, óbito, transferência ou mudança de diagnóstico. Quem ainda está em tratamento fica fora da conta.`:'Nenhum caso novo encerrado neste filtro.'}
+const CARD=[
+['g0','s3 k','Notificações','Todos os tipos de entrada',(el,d)=>{el.innerHTML=`<div class="big">${nf(d.length)}</div>`}],
+['g0','s3 k','Casos novos','',(el,d)=>{el.innerHTML=`<div class="big">${nf(novos(d).length)}</div>`}],
+['g0','s3 k','Cura entre os casos novos encerrados','Exclui casos ainda sem encerramento',(el,d)=>conta100(el,'Casos novos com cura',['1'],novos(d).filter(x=>x.SITUA_ENCE),'Cura: situação de encerramento 1 do SINAN.')],
+['g0','s3 k','Abandono entre os casos novos encerrados','Inclui abandono primário',(el,d)=>conta100(el,'Casos novos com abandono',['2','10'],novos(d).filter(x=>x.SITUA_ENCE),'Abandono: situações 2 (abandono) e 10 (abandono primário) do SINAN.')],
+['g1','s4','Proporção de casos de tuberculose segundo sexo','',(el,d)=>{const m=conta(d,F.sexo[1]);rosca(el,[['Masculino',N],['Feminino',G],...(m.get('Ignorado')?[['Ignorado',L]]:[])].map(([n,c])=>[n,m.get(n)||0,c]),'Casos por sexo')}],
+['g1','s5','Proporção de casos de tuberculose por raça/cor (%)','',(el,d)=>colunas(el,rank(d,F.raca[1],N),p1,'Casos por raça/cor',290)],
+['g1','s3','Gestantes','Notificações com gestação em qualquer trimestre',(el,d)=>{el.innerHTML=`<div class="big">${nf(d.filter(x=>'1234'.includes(x.CS_GESTANT||'x')).length)}</div>`}],
+['g1','','Proporção da faixa etária por sexo (%)','',(el,d)=>{const w=el.clientWidth,e=96,A=30,m=e+(w-e)/2,q=d.filter(x=>x.CS_SEXO!='I'&&x.IDADE!==''),n=(f,s)=>q.filter(x=>faixa(x.IDADE)==f&&x.CS_SEXO==s).length,v=[...FX].reverse().map(f=>[f,n(f,'F'),n(f,'M')]),mx=Math.max(1,...v.flatMap(x=>[x[1],x[2]])),E=(w-e)/2-46;
+ el.innerHTML=leg([['Feminino',G],['Masculino',N]])+svg(w,v.length*A,v.map(([f,a,b],i)=>{const y=i*A;return tx(0,y+19,f,'start')+`<rect x="${m-1-a/mx*E}" y="${y+3}" width="${a/mx*E}" height="${A-6}" rx="${Math.min(9,a/mx*E/2)}" fill="${G}" ${t(`${f}, feminino: ${a}`)}/><rect x="${m+1}" y="${y+3}" width="${b/mx*E}" height="${A-6}" rx="${Math.min(9,b/mx*E/2)}" fill="${N}" ${t(`${f}, masculino: ${b}`)}/>`+tx(m-6-a/mx*E,y+19,pc(a,q.length),'end')+tx(m+6+b/mx*E,y+19,pc(b,q.length),'start')}).join(''),'Pirâmide etária')}],
+['g1','','Proporção de casos novos por raça/cor e ano (%)','',(el,d)=>empil(el,novos(d),'CS_RACA',K.RACA,[[4,N],[1,A1,'#fff'],[2,A2,'#222'],[3,G,'#222'],[5,G2,'#222'],[9,L,'#eceefa']],'Raça/cor por ano')],
+['g1','s12','Escolaridade em casos de tuberculose (%)','',(el,d)=>{const r=rank(d,x=>cod(K.ESC,x.CS_ESCOL_N),N);el.clientWidth<700?barras(el,r,p1,'Escolaridade'):colunas(el,r,p1,'Escolaridade',240)}],
+['g2','s3','Casos novos na população privada de liberdade','',sn('POP_LIBER')],['g2','s3','Casos novos na população em situação de rua','',sn('POP_RUA')],['g2','s3','Casos novos em profissionais da saúde','',sn('POP_SAUDE')],['g2','s3','Casos novos na população imigrante','',sn('POP_IMIG')],
+['g3','s3 k','Semana atual dos dados',`De ${br(ini)} a ${br(fimS)}`,el=>{el.innerHTML=`<div class="big">SE ${seN}</div>`}],
+['g3','s3 k','Casos novos nas últimas 4 semanas','Ainda pode subir, por causa do atraso de digitação',(el,d,s)=>{const v=semanas(novos(s),seA);el.innerHTML=`<div class="big">${nf(v.slice(-4).reduce((a,b)=>a+b,0))}</div>`}],
+['g3','s3 k',`Casos novos até a SE ${seN} de ${seA}`,`Mesmo período de ${seA-1} na comparação`,(el,d,s)=>{const f=a=>semanas(novos(s),a).slice(0,seN).reduce((x,y)=>x+y,0),a=f(seA),b=f(seA-1);el.innerHTML=`<div class="big">${nf(a)}</div><div>${b?`${a>=b?'Aumento':'Queda'} de ${nf(Math.abs(100*(a-b)/b),1)}% (${nf(b)} em ${seA-1})`:''}</div>`}],
+['g3','s3 k',`Incidência até a SE ${seN} de ${seA}`,'Casos novos por 100 mil habitantes',(el,d,s)=>{el.innerHTML=`<div class="big">${nf(inc(semanas(novos(s),seA).reduce((a,b)=>a+b,0),POPT(seA)),1)}</div>`}],
+['g3','s12','Casos novos por semana epidemiológica','Média móvel de 3 semanas na linha. As últimas 4 semanas ainda podem subir.',(el,d)=>{
+ el.innerHTML=`<div class="b"><button data-m="casos" aria-pressed="${modo=='casos'}">Casos</button><button data-m="inc" aria-pressed="${modo=='inc'}">Por 100 mil hab.</button></div><div></div>`;linhasSE(el.lastChild,anos().map(a=>{const v=semanas(novos(d),a),p=POPT(a);return[a,COR[a],v.map((_,i)=>{const j=v.slice(Math.max(0,i-1),i+2);const x=j.reduce((s,y)=>s+y,0)/j.length;return modo=='casos'?x:inc(x,p)})]}),v=>nf(v,!v?0:modo!='casos'?2:v>=100?0:1),'Casos novos por semana')}],
+['g3','s12','Mapa de calor: incidência semanal por lugar de residência (casos novos por 100 mil habitantes)','Cada quadrado é uma semana. Quanto mais vermelho, maior a incidência naquela semana. Em um estado ou na RIDE DF, aparecem os 30 municípios com mais casos novos no ano. As últimas 4 semanas ainda podem subir.',(el,_,__,s)=>{
+ const a=val('ano')||mapaAno,pm=porMun(),q=por(novos(s),a),m=conta(q,x=>(pm?x.ID_MN_RESI:x.u)+'|'+x.SE),tot=conta(q,x=>pm?x.ID_MN_RESI:x.u),T=l=>tot.get(l)||0;
+ let ls=lugares();if(pm&&ls.length>30){ls=ls.sort((x,y)=>T(y)-T(x)).slice(0,30);const u=val('mun');if(u&&!ls.includes(u))ls[29]=u}
+ ls.sort((x,y)=>T(y)/popL(y,a)-T(x)/popL(x,a));
+ const w=Math.max(el.clientWidth,700),e=170,n=nSE(+a),A=22,k=(w-e)/n,ult=lim(a);
+ let g='';for(let i=1;i<=n;i+=4)g+=tx(e+(i-.5)*k,14,i);
+ ls.forEach((l,i)=>{const y=22+i*A,p=popL(l,a),on=val('mun')==l;g+=tx(0,y+15,nomeL(l).length>23?nomeL(l).slice(0,22)+'…':nomeL(l),'start',on?`style="font-weight:700;fill:${G}"`:'');
+  for(let j=1;j<=ult;j++){const c=m.get(l+'|'+j)||0,v=inc(c,p);g+=`<rect x="${(e+(j-1)*k).toFixed(1)}" y="${y}" width="${(k-1.5).toFixed(1)}" height="${A-2}" rx="4" fill="${CL[LS.findIndex(z=>v<=z)][1]}" ${t(`${nomeL(l)}, SE ${j} de ${a}\n${nf(v,2)} por 100 mil hab.\n${nf(c)} caso${c==1?'':'s'} novo${c==1?'':'s'}`)}/>`}});
+ const H=22+ls.length*A+24;g+=tx(e+(w-e)/2,H-4,'Semana epidemiológica do diagnóstico');
+ el.innerHTML=(val('ano')?`<div class="leg">Ano: ${a}</div>`:`<div class="b">${ANOS.map(y=>`<button data-y="${y}" aria-pressed="${y==a}">${y}</button>`).join('')}</div>`)+`<div style="overflow-x:auto"><div style="width:${w}px">${svg(w,H,g,'Mapa de calor da incidência semanal')}</div></div>`+legenda(LT)}],
+['g4','','Casos novos de tuberculose por ano de diagnóstico','',(el,d)=>colunas(el,anos().map(a=>[rot(a),novos(por(d,a)).length,N]),nf,'Casos novos')],
+['g4','','Coeficiente de incidência por ano (por 100 mil habitantes)','Casos novos ÷ população × 100 mil. O ano parcial ainda não terminou, então fica abaixo dos outros.',(el,d)=>colunas(el,anos().map(a=>[rot(a),inc(novos(por(d,a)).length,POPT(a)),N]),v=>nf(v,1),'Incidência')],
+['g4','','Incidência por lugar de residência (casos novos por 100 mil habitantes)','Clique no lugar para entrar nele e no título da coluna para ordenar. Em municípios pequenos, um único caso muda muito a taxa.',(el,_,__,s)=>{const q=novos(s),A=anos(),k=porMun()?'ID_MN_RESI':'u',m=conta(q,x=>x[k]+x.ANO);
+ const ls=lugares().map(l=>[l,nomeL(l),...A.map(a=>inc(m.get(l+a)||0,popL(l,a)))]),c=Math.min(ord[0],A.length)+1;ls.sort((x,y)=>(c==1?pt(x[1],y[1]):x[c]-y[c])*ord[1]);
+ const P=a=>lugares().reduce((t,l)=>t+popL(l,a),0),y=el.firstChild?.scrollTop||0;
+ el.innerHTML=`<div class="tab"><table><thead><tr>${[porMun()?'Município':'Estado',...A.map(a=>rot(a))].map((t,i)=>`<th><button data-o="${i}">${t}${c==i+1?(ord[1]>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${ls.map(([l,n,...v])=>`<tr data-l="${l}" class="${val('mun')==l?'on':''}"><td>${esc(n)}</td>${v.map((x,i)=>{const z=faixaCor(x),k=m.get(l+A[i])||0;return`<td style="background:${CL[z][1]};color:${tinta(z)}" ${t(`${n}, ${A[i]}: ${nf(k)} caso${k==1?'':'s'} novo${k==1?'':'s'}`)}>${nf(x,1)}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td>${A.map(a=>`<td>${nf(inc(por(q,a).length,P(a)),1)}</td>`).join('')}</tr></tfoot></table></div>`;el.firstChild.scrollTop=y}],
+['g4','','Mapa da incidência (casos novos por 100 mil habitantes)','Clique em um estado para ver os municípios. Clique em um município para filtrar, e de novo para voltar.',(el,_,__,s)=>{const a=val('ano')||mapaAno,pm=porMun(),falta=!pm?[]:(val('uf')?[val('uf')]:['DF','GO','MG']).filter(u=>!window.MALHA[u]);
+ const botoes=val('ano')?`<div class="leg">Ano: ${a}</div>`:`<div class="b">${ANOS.map(y=>`<button data-y="${y}" aria-pressed="${y==a}">${y}</button>`).join('')}</div>`;
+ if(falta.length){el.innerHTML=botoes+'<p>Carregando o mapa...</p>';falta.forEach(carrega);return}
+ const ls=new Set(lugares()),fs=(pm?(val('uf')?[val('uf')]:['DF','GO','MG']).flatMap(u=>window.MALHA[u]):window.MALHA.BR).filter(f=>ls.has(f[0])),q=conta(por(novos(s),a),x=>pm?x.ID_MN_RESI:x.u);
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;fs.forEach(f=>f[1].forEach(r=>r.forEach(([x,y])=>{if(x<-34.5||pm&&x<-34){x0=Math.min(x0,x);x1=Math.max(x1,x)}y0=Math.min(y0,y);y1=Math.max(y1,y)})));
+ const w=el.clientWidth,kx=Math.cos((y0+y1)/2*Math.PI/180),k=Math.min(w/((x1-x0)*kx),540/(y1-y0)),h=(y1-y0)*k+4,dx=(w-(x1-x0)*kx*k)/2,ct=[];
+ let g=fs.map(([c,rs])=>{const n=q.get(c)||0,v=inc(n,popL(c,a));let M=0,ce;const dd=rs.map(r=>{let e=1e9,d=-1e9,u=1e9,b=-1e9;const p=r.map(([x,y])=>{const X=dx+(x-x0)*kx*k,Y=2+(y1-y)*k;e=Math.min(e,X);d=Math.max(d,X);u=Math.min(u,Y);b=Math.max(b,Y);return X.toFixed(1)+' '+Y.toFixed(1)});if((d-e)*(b-u)>M){M=(d-e)*(b-u);ce=[(e+d)/2,(u+b)/2,d-e]}return'M'+p.join('L')+'Z'}).join('');const z=faixaCor(v);
+  ct.push([...ce,pm?nomeL(c):c,z]);return`<path data-l="${c}" class="${val('mun')==c?'on':''}" d="${dd}" fill="${CL[z][1]}" ${t(`${nomeL(c)}${pm?` (${MUN[c].uf})`:''}\n${nf(v,1)} por 100 mil hab.\n${nf(n)} caso${n==1?'':'s'} novo${n==1?'':'s'} em ${a}`)}/>`}).join('');
+ g+=ct.filter(c=>c[2]>c[3].length*8.2+4).sort((a,b)=>b[2]-a[2]).filter((c,i,l)=>c.ok=!l.slice(0,i).some(o=>o.ok&&Math.abs(o[1]-c[1])<16&&Math.abs(o[0]-c[0])<(o[3].length+c[3].length)*3.8)).map(c=>tx(c[0],c[1]+4,c[3],'middle',`style="font-size:12.5px;font-weight:500;fill:${tinta(c[4])};pointer-events:none"`)).join('');
+ el.innerHTML=botoes+`<div id="mapa">${svg(w,h,g,'Mapa de incidência')}</div>`+legenda(CL.map(c=>c[2]))}],
+['g5','','Tipo de entrada (%)','',(el,d)=>barras(el,rank(d,F.ent[1],N),p1,'Tipo de entrada')],
+['g5','','Distribuição da forma clínica','',(el,d)=>{const m=conta(d,x=>cod(K.FORMA,x.FORMA));rosca(el,[['Pulmonar',N],['Extrapulmonar',G],['Pulmonar + extrapulmonar',A2]].map(([n,c])=>[n,m.get(n)||0,c]),'Forma clínica')}],
+['g5','','Teste rápido molecular em casos novos pulmonares (%)','',(el,d)=>empil(el,pulm(d),'TEST_MOLEC',K.TRM,[[1,N],[2,G,'#222'],[3,A2,'#222'],[4,C],[5,L,'#eceefa']],'Teste molecular')],
+['g5','','Teste de sensibilidade em casos novos pulmonares (%)','',(el,d)=>empil(el,pulm(d),'TEST_SENSI',K.TS,[[5,N],[1,G2,'#222'],[2,'#e8d06a','#222'],[3,G,'#222'],[4,A1],[6,C],[7,L,'#eceefa']],'Teste de sensibilidade')],
+['g5','','Baciloscopia em casos novos (%)','',(el,d)=>empil(el,novos(d),'BACILOSC_E',K.BAC,[[1,N],[2,A2,'#222'],[4,C],[3,L,'#eceefa']],'Baciloscopia')],
+['g5','','Exames realizados em casos novos pulmonares (%)','Um mesmo caso pode ter feito mais de um exame.',(el,d)=>{const q=pulm(d),f=(n,g)=>[n,q.length?100*q.filter(g).length/q.length:0];barras(el,[[...f('Baciloscopia',x=>'12'.includes(x.BACILOSC_E||'x')),N],[...f('Teste molecular',x=>'1234'.includes(x.TEST_MOLEC||'x')),N],[...f('Teste de sensibilidade',x=>'123456'.includes(x.TEST_SENSI||'x')),N]],p1,'Exames realizados')}],
+['g5','','Reingresso após abandono (% das notificações do ano)','',tend(3)],
+['g5','','Recidiva (% das notificações do ano)','',tend(2)],
+['g5','','Terapia antirretroviral em casos novos pulmonares com HIV','Número de casos com HIV positivo',(el,d)=>{const m=conta(pulm(d).filter(x=>x.HIV=='1'),x=>cod(K.SN,x.ANT_RETRO));barras(el,[['Sim',N],['Não',N],['Ignorado',C],['Em branco',C]].map(([n,c])=>[n,m.get(n)||0,c]).filter(x=>x[1]),nf,'Uso de antirretroviral',100)}],
+['g5','','Teste de HIV em casos novos pulmonares (%)','',(el,d)=>barras(el,rank(pulm(d),x=>cod(K.HIV,x.HIV),n=>n=='Positivo'?G:N),p1,'Teste de HIV',120)],
+['g5','s12','Situação de encerramento dos casos por ano de diagnóstico','O tratamento dura ao menos 6 meses: casos recentes ainda aparecem sem encerramento.',(el,d)=>{const s=[['Cura',N],['Abandono',G],['Abandono primário',G],['Óbito por TB',N],['Óbito por outras causas',N],['Transferência',N],['Mudança de diagnóstico',N],['TB resistente a drogas',N],['Mudança de esquema',N],['Falência',N],['Sem encerramento',L]];
+ el.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px';el.innerHTML=anos().map(()=>'<div><b></b><div></div></div>').join('');
+ anos().forEach((a,i)=>{const b=el.children[i],m=conta(por(d,a),F.fim[1]);b.firstChild.textContent=rot(a);barras(b.lastChild,s.map(([n,c])=>[n,m.get(n)||0,c]),nf,'Encerramento '+a,150)})}]];
+// Classes fixas de incidência: a mesma cor vale para qualquer lugar e ano
+const CL=[[0,'#2b3156','0'],[10,'#efe0a0','até 10'],[20,'#e0c231','10 a 20'],[40,'#e39a35','20 a 40'],[70,'#d35a2c','40 a 70'],[1e9,'#a01f24','mais de 70']];
+function faixaCor(v){return CL.findIndex(c=>v<=c[0])}
+const LS=[0,.2,.4,.8,1.4,1e9],LT=['0','até 0,2','0,2 a 0,4','0,4 a 0,8','0,8 a 1,4','mais de 1,4'],tinta=z=>z>0&&z<4?'#0c1030':'#fff';
+const legenda=ts=>`<div class="esc">${CL.map((c,i)=>`<span><i style="background:${c[1]}"></i>${ts[i]}</span>`).join('')}</div>`;
+let ord=[0,1];
+const pedidos=new Set;function carrega(u){if(pedidos.has(u))return;pedidos.add(u);const s=document.createElement('script');s.src=`malha/${u}.js`;s.onload=tudo;s.onerror=()=>pedidos.delete(u);document.head.append(s)}
+CARD.forEach(([g,c,h,n],i)=>$(g).insertAdjacentHTML('beforeend',`<section class="c ${c}">${n&&!c.includes('s3')?`<button class="q" aria-label="Sobre este gráfico" ${t(n)}>?</button>`:''}<h3>${h}</h3><div id="c${i}"></div>${n&&c.includes('s3')?`<p class="n">${n}</p>`:''}</section>`));
+function tudo(){if(PUB)PESSOA.forEach(k=>{const e=$('f-'+k);if(maisFino())e.value='';e.disabled=maisFino()});
+ const d=PUB?perfil():filtra(),dl=PUB?conta1():d,s=PUB?conta1(1):filtra(['ano']),s2=PUB?conta1(1,1):filtra(['ano'],true),comPessoa=PESSOA.some(val);
+ const r=val('reg'),u=val('uf'),m=val('mun'),R=ride()?'RIDE DF':r,per=val('ano')||(ANOS.length>1?`${ANOS[0]} a ${ANOS.at(-1)}`:ANOS[0]);
+ $('local').textContent=`${m?`${MUN[m].nome} (${MUN[m].uf})`:u?UF[u].nome+(ride()?' (na RIDE DF)':''):R||'Brasil'}, ${per}`;
+ const p=[['Brasil','','','']];if(r)p.push([R,r,'','']);else if(u)p.push([UF[u].reg,UF[u].reg,'','']);if(u)p.push([UF[u].nome,r,u,'']);if(m)p.push([MUN[m].nome,r,u,m]);
+ $('trilha').innerHTML=p.map((x,i)=>i==p.length-1?`<span>${esc(x[0])}</span>`:`<button data-v="${esc(x.slice(1).join('|'))}">${esc(x[0])}</button>›`).join(' ')+(ride()?'':' <button data-v="RIDE||">Ir para a RIDE DF</button>');
+ document.querySelectorAll('#filtros select').forEach(e=>e.classList.toggle('on',!!e.value));
+ try{sessionStorage.setItem('tb',JSON.stringify(Object.fromEntries([...document.querySelectorAll('#filtros select')].map(e=>[e.id,e.value]))))}catch{}
+ const maior=ride()?'RIDE DF':val('uf')?UF[val('uf')].nome:'';document.querySelectorAll('h2[data-p]').forEach(x=>x.textContent=x.dataset.p+(maisFino()?`: ${maior}`:''));
+ $('nota').hidden=!(PUB&&(maisFino()||comPessoa));$('nota').textContent=maisFino()?`Para proteger a identidade das pessoas, o perfil dos casos aparece só para ${ride()?'a RIDE DF inteira':'o estado inteiro'}.`:'Para proteger a identidade das pessoas, mapa, tabela e semana epidemiológica mostram todos os casos, sem os filtros de pessoa.';
+ CARD.forEach((c,i)=>{const e=$('c'+i);if(PUB){if(c[0]=='g3'||c[0]=='g4'||i<2&&!comPessoa)return c[4](e,dl,s,s2);if(c[0]=='g0'&&maisFino()){delete e.parentElement.dataset.t;e.textContent=ride()?'Disponível para a RIDE DF inteira':'Disponível por estado';return}}if(!d.length&&!['g3','g4'].includes(c[0])){delete e.parentElement.dataset.t;e.textContent='Sem casos neste filtro.';return}c[4](e,d,s,s2)})}
+$('filtros').addEventListener('change',e=>{if(['f-reg','f-uf'].includes(e.target.id))cadeia();tudo()});
+$('limpa').addEventListener('click',()=>{document.querySelectorAll('#filtros select').forEach(s=>s.value='');vai('')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-y],[data-l],[data-o],[data-v]');if(!b)return;const s=b.dataset;
+ if(s.v!==undefined)return vai(...s.v.split('|'));
+ if(s.l){if(UF[s.l])return vai(val('reg'),s.l);return vai(val('reg'),val('uf'),val('mun')==s.l?'':s.l)}
+ if(s.m)modo=s.m;if(s.y)mapaAno=s.y;if(s.o){const n=+s.o;ord=ord[0]==n?[n,-ord[1]]:[n,n?-1:1]}tudo()});
+// Volta ao mesmo filtro quando a página se recarrega
+{let g={};try{g=JSON.parse(sessionStorage.getItem('tb'))||{}}catch{}for(const k of Object.keys(F))if(g['f-'+k])$('f-'+k).value=g['f-'+k];if(g['f-reg'])$('f-reg').value=g['f-reg'];cadeia(g['f-uf']||'',g['f-mun']||'')}
+const tip=$('tip');const nuvem=(e,x,y)=>{const a=e.target.closest?.('[data-t]');tip.style.opacity=a?1:0;if(a){tip.textContent=a.dataset.t;tip.style.left=Math.max(8,Math.min(x+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,y+tip.offsetHeight+24>innerHeight?y-tip.offsetHeight-12:y+16)+'px'}};
+for(const v of['pointermove','pointerdown'])document.addEventListener(v,e=>nuvem(e,e.clientX,e.clientY));
+document.addEventListener('focusin',e=>{if(e.target.matches('.ajuda,.q')&&e.target.matches(':focus-visible')){const b=e.target.getBoundingClientRect();nuvem(e,b.left,b.bottom-10)}});
+document.addEventListener('focusout',()=>tip.style.opacity=0);
+let larg=0;const ro=new ResizeObserver(()=>{if(innerWidth!=larg){larg=innerWidth;tudo()}});ro.observe(document.body);document.fonts?.ready.then(tudo);
+// Relê os dados a cada 30 minutos, para a página que fica aberta na TV
+setInterval(()=>location.reload(),18e5);
+}
+</script>
+</body>
+</html>

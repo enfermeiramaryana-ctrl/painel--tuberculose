@@ -135,7 +135,11 @@ const conta1=(semAno,semMun)=>{const l=noLugar(semMun),a=!semAno&&val('ano');ret
 const filtra=(fora=[],semMun)=>{const a=Object.keys(F).filter(k=>val(k)&&!fora.includes(k)).map(k=>[F[k][1],val(k)]),l=noLugar(semMun);return D.filter(d=>l(d)&&a.every(([f,v])=>f(d)==v))};
 // ---- Situação no calendário
 const iso=s=>{const[a,m,d]=s.split('-');return new Date(a,m-1,d)},br=d=>d.toLocaleDateString('pt-BR');
-const ate=iso(window.META.ate),ini=new Date(ate);ini.setDate(ate.getDate()-ate.getDay());
+// Datas digitadas errado criam casos soltos em semanas futuras. A última semana válida
+// é a última com pelo menos 5% dos casos de uma semana típica do mesmo ano.
+const ultima=iso(window.META.ate),ate=(()=>{const q=new Date(ultima);q.setDate(q.getDate()-q.getDay()+3);const a=q.getFullYear(),s1=new Date(a,0,4);s1.setDate(4-s1.getDay());
+ const n=Array(54).fill(0);E.forEach(d=>{if(+d.ANO==a&&d.TRATAMENTO=='1')n[d.SE]++});const v=n.filter(Boolean).sort((x,y)=>x-y),min=(v[v.length>>1]||0)*.05;
+ let s=53;while(s>1&&n[s]<min)s--;const sab=new Date(s1);sab.setDate(s1.getDate()+7*(s-1)+6);return sab<ultima?sab:ultima})(),ini=new Date(ate);ini.setDate(ate.getDate()-ate.getDay());
 const qua=new Date(ini);qua.setDate(ini.getDate()+3);const fimS=new Date(ini);fimS.setDate(ini.getDate()+6);
 const seA=qua.getFullYear(),seN=Math.floor(Math.round((qua-new Date(seA,0,1))/864e5)/7)+1;
 const nSE=a=>{const q=new Date(a,11,28);q.setDate(28-q.getDay()+3);return Math.floor(Math.round((q-new Date(a,0,1))/864e5)/7)+1};
